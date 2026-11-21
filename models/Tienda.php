@@ -10,7 +10,6 @@ class Tienda
         $this->conn = $db;
     }
 
-
 public function getAll()
 {
     $sql = "SELECT * FROM " . $this->table;

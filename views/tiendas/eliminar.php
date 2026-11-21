@@ -15,14 +15,12 @@ if (!$id || $id <= 0) {
     die("Identificador de tienda no válido.");
 }
 
-// Buscar la tienda
 $registro = $tienda->getById($id);
 
 if (!$registro) {
     die("La tienda no existe.");
 }
 
-// Confirmar eliminación
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($tienda->delete($id)) {
