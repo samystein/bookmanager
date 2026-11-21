@@ -1,7 +1,7 @@
 <?php
 
 // Después obtendremos las editoriales desde MySQL.
-$publicadores = [];
+$publicadores = ["samystein"];
 
 ?>
 
