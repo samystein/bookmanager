@@ -23,7 +23,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $telefono = trim($_POST["telefono"] ?? "");
     $correo = trim($_POST["correo"] ?? "");
 
-    // Validar campos
     if ($nombre === "") {
         $errores[] = "El nombre es obligatorio.";
     }
@@ -40,7 +39,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errores[] = "Introduce un correo electrónico válido.";
     }
 
-    // Registrar tienda
     if (empty($errores)) {
 
         $datos = [
