@@ -1,7 +1,15 @@
 <?php
 
-// Lista vacía temporal: después vendrá de la base de datos.
-$titulos = [];
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../models/Titulo.php';
+
+$database = new Database();
+
+$db = $database->getConnection();
+
+$modeloTitulo = new Titulo($db);
+
+$titulos = $modeloTitulo->getAll();
 
 ?>
 
@@ -10,6 +18,7 @@ $titulos = [];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Listado de títulos</title>
 </head>
 <body>
@@ -31,12 +40,20 @@ $titulos = [];
         <tbody>
             <?php if (empty($titulos)): ?>
                 <tr>
-                    <td colspan="5">No hay títulos para mostrar.</td>
+                    <td colspan="5">
+                        No hay títulos para mostrar.
+                    </td>
                 </tr>
             <?php else: ?>
                 <?php foreach ($titulos as $titulo): ?>
                     <tr>
-                        <td><?= (int) $titulo['id_titulo'] ?></td>
+                        <td>
+                            <?= htmlspecialchars(
+                                $titulo['id_titulo'],
+                                ENT_QUOTES,
+                                'UTF-8'
+                            ) ?>
+                        </td>
 
                         <td>
                             <?= htmlspecialchars(
@@ -47,20 +64,30 @@ $titulos = [];
                         </td>
 
                         <td>
-                            <?= number_format(
-                                (float) $titulo['precio'],
-                                2
+                            <?php if ($titulo['precio'] === null): ?>
+                                Sin precio
+                            <?php else: ?>
+                                <?= number_format(
+                                    (float) $titulo['precio'],
+                                    2
+                                ) ?>
+                            <?php endif; ?>
+                        </td>
+
+                        <td>
+                            <?= htmlspecialchars(
+                                $titulo['id_pub'],
+                                ENT_QUOTES,
+                                'UTF-8'
                             ) ?>
                         </td>
 
-                        <td><?= (int) $titulo['id_pub'] ?></td>
-
                         <td>
-                            <a href="editar.php?id=<?= (int) $titulo['id_titulo'] ?>">
+                            <a href="editar.php?id=<?= rawurlencode($titulo['id_titulo']) ?>">
                                 Editar
                             </a>
 
-                            <a href="eliminar.php?id=<?= (int) $titulo['id_titulo'] ?>">
+                            <a href="eliminar.php?id=<?= rawurlencode($titulo['id_titulo']) ?>">
                                 Eliminar
                             </a>
                         </td>

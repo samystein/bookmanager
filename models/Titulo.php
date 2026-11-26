@@ -4,10 +4,10 @@ class Titulo
 {
     private PDO $db;
 
-    private ?int $id_titulo = null;
-    Private string $titulo = "";
-    Private float $precio = 0;
-    Private ?int $id_pub = null;
+private ?string $id_titulo = null;
+private string $titulo = "";
+private float $precio = 0;
+private ?string $id_pub = null;
 
     public function __construct(PDO $db)
     {
@@ -15,163 +15,226 @@ class Titulo
     }
 
     public function getAll(): array
-    {
-        $sql = "SELECT id_titulo, titulo, precio, id_pub
-                FROM titulos
-                ORDER BY titulo";
+{
+    $sql = "SELECT id_titulo, titulo, precio, id_pub
+            FROM titulos
+            ORDER BY titulo";
 
-        $stmt = $this->db->prepare($sql);
+    $stmt = $this->db->prepare($sql);
 
-        $stmt->execute();
+    $stmt->execute();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
-
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
     public function getPublicadores(): array
-    {
-        $sql = "SELECT id_pub, nombre_pub AS nombre
-                FROM publicadores
-                ORDER BY nombre_pub";
+{
+    $sql = "SELECT id_pub, nombre_pub AS nombre
+            FROM publicadores
+            ORDER BY nombre_pub";
 
-        $stmt = $this->db->prepare($sql);
+    $stmt = $this->db->prepare($sql);
 
-        $stmt->execute();
+    $stmt->execute();
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+   public function getById(string $id): array|false
+{
+    $sql = "SELECT id_titulo, titulo, tipo, id_pub,
+                   precio, avance, total_ventas, notas,
+                   fecha_pub, contrato
+            FROM titulos
+            WHERE id_titulo = :id";
+
+    $stmt = $this->db->prepare($sql);
+
+    $stmt->bindValue(':id', $id, PDO::PARAM_STR);
+
+    $stmt->execute();
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+       public function create(array $datos): bool
+{
+    $idTitulo = trim($datos['id_titulo'] ?? '');
+    $titulo = trim($datos['titulo'] ?? '');
+    $tipo = trim($datos['tipo'] ?? '');
+    $idPub = trim($datos['id_pub'] ?? '');
+    $notas = trim($datos['notas'] ?? '');
+    $fechaPub = trim($datos['fecha_pub'] ?? '');
+    $contrato = trim($datos['contrato'] ?? '');
+
+    $precio = filter_var(
+        $datos['precio'] ?? '',
+        FILTER_VALIDATE_FLOAT
+    );
+
+    if ($idTitulo === '' || strlen($idTitulo) > 6) {
+        throw new InvalidArgumentException(
+            'El identificador del título debe tener entre 1 y 6 caracteres.'
+        );
     }
 
-    public function getById(int $id): array|false
-    {
-        $sql = "SELECT id_titulo, titulo, precio, id_pub
-        FROM titulos
-        WHERE id_titulo = :id";
-
-         $stmt = $this->db->prepare($sql);
-
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-
-        $stmt->execute();
-
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+    if (
+        $titulo === '' ||
+        $tipo === '' ||
+        $notas === '' ||
+        $fechaPub === '' ||
+        $contrato === ''
+    ) {
+        throw new InvalidArgumentException(
+            'Completa todos los campos obligatorios.'
+        );
     }
 
-        public function create(array $datos): bool
-    {
-        $titulo = trim($datos['titulo'] ?? '');
-
-        $precio = filter_var(
-            $datos['precio'] ?? '',
-            FILTER_VALIDATE_FLOAT
+    if ($idPub === '' || strlen($idPub) > 4) {
+        throw new InvalidArgumentException(
+            'Selecciona una editorial válida.'
         );
-
-        $idPub = filter_var(
-            $datos['id_pub'] ?? '',
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
-        );
-
-        if ($titulo === '') {
-            throw new InvalidArgumentException(
-                'El título no puede estar vacío.'
-            );
-        }
-
-        if ($precio === false || $precio < 0) {
-            throw new InvalidArgumentException(
-                'El precio debe ser un número mayor o igual a cero.'
-            );
-        }
-
-        if ($idPub === false) {
-            throw new InvalidArgumentException(
-                'Selecciona una editorial válida.'
-            );
-        }
-
-        $sql = "INSERT INTO titulos (titulo, precio, id_pub)
-                VALUES (:titulo, :precio, :id_pub)";
-
-        $stmt = $this->db->prepare($sql);
-
-        return $stmt->execute([
-            ':titulo' => $titulo,
-            ':precio' => $precio,
-            ':id_pub' => $idPub
-        ]);
     }
 
-        public function update(int $id, array $datos): bool
-    {
-        if ($id < 1) {
-            throw new InvalidArgumentException(
-                'El identificador del título no es válido.'
-            );
-        }
-
-        $titulo = trim($datos['titulo'] ?? '');
-
-        $precio = filter_var(
-            $datos['precio'] ?? '',
-            FILTER_VALIDATE_FLOAT
+    if ($precio === false || $precio < 0) {
+        throw new InvalidArgumentException(
+            'El precio debe ser un número mayor o igual a cero.'
         );
+    }
 
-        $idPub = filter_var(
-            $datos['id_pub'] ?? '',
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1]]
+    $sql = "INSERT INTO titulos (
+                id_titulo, titulo, tipo, id_pub,
+                precio, notas, fecha_pub, contrato
+            )
+            VALUES (
+                :id_titulo, :titulo, :tipo, :id_pub,
+                :precio, :notas, :fecha_pub, :contrato
+            )";
+
+    $stmt = $this->db->prepare($sql);
+
+    return $stmt->execute([
+        ':id_titulo' => $idTitulo,
+        ':titulo' => $titulo,
+        ':tipo' => $tipo,
+        ':id_pub' => $idPub,
+        ':precio' => $precio,
+        ':notas' => $notas,
+        ':fecha_pub' => $fechaPub,
+        ':contrato' => $contrato
+    ]);
+}
+
+       public function update(string $id, array $datos): bool
+{
+    $id = trim($id);
+
+    if ($id === '' || strlen($id) > 6) {
+        throw new InvalidArgumentException(
+            'El identificador del título no es válido.'
         );
+    }
 
-        if ($titulo === '') {
-            throw new InvalidArgumentException(
-                'El título no puede estar vacío.'
-            );
-        }
+    $titulo = trim($datos['titulo'] ?? '');
+    $tipo = trim($datos['tipo'] ?? '');
+    $idPub = trim($datos['id_pub'] ?? '');
+    $notas = trim($datos['notas'] ?? '');
+    $fechaPub = trim($datos['fecha_pub'] ?? '');
+    $contrato = trim($datos['contrato'] ?? '');
 
-        if ($precio === false || $precio < 0) {
-            throw new InvalidArgumentException(
-                'El precio debe ser un número mayor o igual a cero.'
-            );
-        }
+    $precio = filter_var(
+        $datos['precio'] ?? '',
+        FILTER_VALIDATE_FLOAT
+    );
 
-        if ($idPub === false) {
-            throw new InvalidArgumentException(
-                'Selecciona una editorial válida.'
-            );
-        }
+    if (
+        $titulo === '' ||
+        $tipo === '' ||
+        $notas === '' ||
+        $fechaPub === '' ||
+        $contrato === ''
+    ) {
+        throw new InvalidArgumentException(
+            'Completa todos los campos obligatorios.'
+        );
+    }
 
-        $sql = "UPDATE titulos
-                SET titulo = :titulo,
-                    precio = :precio,
-                    id_pub = :id_pub
+    if ($idPub === '' || strlen($idPub) > 4) {
+        throw new InvalidArgumentException(
+            'Selecciona una editorial válida.'
+        );
+    }
+
+    if ($precio === false || $precio < 0) {
+        throw new InvalidArgumentException(
+            'El precio debe ser un número mayor o igual a cero.'
+        );
+    }
+
+    $sql = "UPDATE titulos
+            SET titulo = :titulo,
+                tipo = :tipo,
+                id_pub = :id_pub,
+                precio = :precio,
+                notas = :notas,
+                fecha_pub = :fecha_pub,
+                contrato = :contrato
+            WHERE id_titulo = :id";
+
+    $stmt = $this->db->prepare($sql);
+
+    return $stmt->execute([
+        ':titulo' => $titulo,
+        ':tipo' => $tipo,
+        ':id_pub' => $idPub,
+        ':precio' => $precio,
+        ':notas' => $notas,
+        ':fecha_pub' => $fechaPub,
+        ':contrato' => $contrato,
+        ':id' => $id
+    ]);
+}
+     public function delete(string $id): bool
+{
+    $id = trim($id);
+
+    if ($id === '' || strlen($id) > 6) {
+        throw new InvalidArgumentException(
+            'El identificador del título no es válido.'
+        );
+    }
+
+    $tablasRelacionadas = [
+        'derechos',
+        'titulo_autor',
+        'detalle_venta'
+    ];
+
+    foreach ($tablasRelacionadas as $tabla) {
+        $sql = "SELECT COUNT(*)
+                FROM $tabla
                 WHERE id_titulo = :id";
 
         $stmt = $this->db->prepare($sql);
 
-        return $stmt->execute([
-            ':titulo' => $titulo,
-            ':precio' => $precio,
-            ':id_pub' => $idPub,
-            ':id' => $id
-        ]);
-    }
+        $stmt->bindValue(':id', $id, PDO::PARAM_STR);
 
-        public function delete(int $id): bool
-    {
-        if ($id < 1) {
+        $stmt->execute();
+
+        if ((int) $stmt->fetchColumn() > 0) {
             throw new InvalidArgumentException(
-                'El identificador del título no es válido.'
+                'No se puede eliminar el título porque tiene registros relacionados.'
             );
         }
-
-        $sql = "DELETE FROM titulos
-                WHERE id_titulo = :id";
-
-        $stmt = $this->db->prepare($sql);
-
-        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-
-        return $stmt->execute();
     }
+
+    $sql = "DELETE FROM titulos
+            WHERE id_titulo = :id";
+
+    $stmt = $this->db->prepare($sql);
+
+    $stmt->bindValue(':id', $id, PDO::PARAM_STR);
+
+    return $stmt->execute();
+}
 
     
 
