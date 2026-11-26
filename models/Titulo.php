@@ -12,32 +12,31 @@ class Titulo
     public function __construct(PDO $db)
     {
         $this->db = $db;
-    }
-
     public function getAll(): array
-    {
-        $sql = "SELECT id_titulo, titulo, precio, id)_pub
-        FROM titulos
-        ORDER BY titulo" ;
-        $stmt = $this->db->prepare($sql);
+{
+    $sql = "SELECT id_titulo, titulo, precio, id_pub
+            FROM titulos
+            ORDER BY titulo";
 
-        $stmt->execute() ;
+    $stmt = $this->db->prepare($sql);
 
-        return $stmt->fechAll(PDO::FECH_ASSOC) ;
-    }
+    $stmt->execute();
 
-    public function getPublicadores(): array
-    {
-        $sql = "SELECT id_pub, nombre
-        FROM publicadores
-        ORDER BY nombre" ;
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
-        $stmt = $this->db->prepare($sql) ;
+public function getPublicadores(): array
+{
+    $sql = "SELECT id_pub, nombre_pub AS nombre
+            FROM publicadores
+            ORDER BY nombre_pub";
 
-        $stmt->execute() ;
+    $stmt = $this->db->prepare($sql);
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC) ;
-    }
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 
     public function getById(int $id): array|false
     {
