@@ -2,82 +2,69 @@
 
 class Tienda
 {
-    private $conn;
-    private $table = "tiendas";
+    private PDO $conn;
+    private string $table = "tiendas";
 
-    public function __construct($db)
+    public function __construct(PDO $db)
     {
         $this->conn = $db;
     }
 
-public function getAll()
-{
-    $sql = "SELECT * FROM " . $this->table;
+    public function getAll(): array
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos FROM {$this->table} ORDER BY id_tienda"
+        );
+        $stmt->execute();
 
-    $stmt = $this->conn->prepare($sql);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-    $stmt->execute();
+    public function getById(string $id): array|false
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos FROM {$this->table} WHERE id_tienda = :id"
+        );
+        $stmt->execute([':id' => $id]);
 
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
 
-public function getById($id)
-{
-    $sql = "SELECT * FROM " . $this->table . " WHERE id = :id";
+    public function create(array $datos): bool
+    {
+        $stmt = $this->conn->prepare(
+            "INSERT INTO {$this->table} (id_tienda, nombre_tienda, direcc_tienda, ciudad, estado, pais, cod_postal, terminos) VALUES (:id, :nombre, :direccion, :ciudad, :estado, :pais, :cod_postal, :terminos)"
+        );
 
-    $stmt = $this->conn->prepare($sql);
+        return $stmt->execute($this->parametros($datos) + [':id' => $datos['id_tienda']]);
+    }
 
-    $stmt->execute([
-        ':id' => $id
-    ]);
+    public function update(string $id, array $datos): bool
+    {
+        $stmt = $this->conn->prepare(
+            "UPDATE {$this->table} SET nombre_tienda = :nombre, direcc_tienda = :direccion, ciudad = :ciudad, estado = :estado, pais = :pais, cod_postal = :cod_postal, terminos = :terminos WHERE id_tienda = :id"
+        );
 
-    return $stmt->fetch(PDO::FETCH_ASSOC);
-}
+        return $stmt->execute($this->parametros($datos) + [':id' => $id]);
+    }
 
-public function create($datos)
-{
-    $sql = "INSERT INTO " . $this->table . "
-            (nombre, direccion, telefono, correo)
-            VALUES
-            (:nombre, :direccion, :telefono, :correo)";
+    public function delete(string $id): bool
+    {
+        $stmt = $this->conn->prepare("DELETE FROM {$this->table} WHERE id_tienda = :id");
 
-    $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([':id' => $id]);
+    }
 
-    return $stmt->execute([
-        ':nombre' => $datos['nombre'],
-        ':direccion' => $datos['direccion'],
-        ':telefono' => $datos['telefono'],
-        ':correo' => $datos['correo']
-    ]);
-}
-
-public function update($id, $datos)
-{
-    $sql = "UPDATE " . $this->table . "
-            SET nombre = :nombre,
-                direccion = :direccion,
-                telefono = :telefono,
-                correo = :correo
-            WHERE id = :id";
-
-    $stmt = $this->conn->prepare($sql);
-
-    return $stmt->execute([
-        ':nombre' => $datos['nombre'],
-        ':direccion' => $datos['direccion'],
-        ':telefono' => $datos['telefono'],
-        ':correo' => $datos['correo'],
-        ':id' => $id
-    ]);
-}
-public function delete($id)
-{
-    $sql = "DELETE FROM " . $this->table . " WHERE id = :id";
-
-    $stmt = $this->conn->prepare($sql);
-
-    return $stmt->execute([
-        ':id' => $id
-    ]);
-}
+    private function parametros(array $datos): array
+    {
+        return [
+            ':nombre' => $datos['nombre_tienda'],
+            ':direccion' => $datos['direcc_tienda'],
+            ':ciudad' => $datos['ciudad'],
+            ':estado' => $datos['estado'],
+            ':pais' => $datos['pais'],
+            ':cod_postal' => $datos['cod_postal'],
+            ':terminos' => $datos['terminos'],
+        ];
+    }
 }
