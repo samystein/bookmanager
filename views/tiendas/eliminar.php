@@ -31,22 +31,63 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 }
 
+$links = [
+  '/views/tiendas/index.php' => ['title' => 'Tiendas', 'icon' => 'bi-shop'],
+  '/views/tiendas/eliminar.php' => ['title' => 'Eliminar Tiendas', 'icon' => 'bi-shop'],
+  '/views/titulos/index.php' => ['title' => 'Titulos', 'icon' => 'bi-card-heading'],
+];
+$current = '/views/tiendas/eliminar.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="es">
-
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Eliminar Tienda</title>
-
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-          rel="stylesheet">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $links[$current]['title'] ?? 'Admin' ?></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        body { min-height: 100vh; }
+        .sidebar { width: 240px; min-height: 100vh; }
+        .sidebar .nav-link { color: rgba(255,255,255,.75); }
+        .sidebar .nav-link:hover { color: #fff; }
+        .sidebar .nav-link.active { background: #0d6efd; color: #fff; }
+    </style>
 </head>
-
 <body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark d-md-none">
+    <div class="container-fluid">
+        <span class="navbar-brand">Admin</span>
+        <button class="navbar-toggler" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+    </div>
+</nav>
+
+<div class="d-flex">
+    <aside id="sidebar" class="sidebar offcanvas-md offcanvas-start bg-dark text-white p-3">
+        <a href="index.php" class="d-flex align-items-center mb-3 text-white text-decoration-none fs-4">
+            <i class="bi bi-shield-lock me-2"></i> Admin
+        </a>
+        <hr>
+        <ul class="nav nav-pills flex-column">
+            <?php foreach ($links as $href => $link): ?>
+                <li class="nav-item mb-1">
+                    <a href="<?= $href ?>" class="nav-link <?= $href === $current ? 'active' : '' ?>">
+                        <i class="bi <?= $link['icon'] ?> me-2"></i><?= $link['title'] ?>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </aside>
+
+    <main class="flex-grow-1 p-4">
+        <h1 class="h3 mb-4">Tiendas Eliminar</h1>
+
+        <div class="card shadow-sm">
+            <div class="card-body">
 
 <div class="container mt-5">
 
@@ -102,5 +143,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 </div>
 
+
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -4,9 +4,9 @@
 class Database
 {
     private $host = "localhost";
-    private $db_name = "tiendas_db";
-    private $username = "root";
-    private $password = "";
+    private $db_name = "dblibreria";
+    private $username = "manuel";
+    private $password = "dbpass123";
 
     public function getConnection()
     {
