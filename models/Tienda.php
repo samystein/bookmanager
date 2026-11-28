@@ -23,7 +23,7 @@ public function getAll()
 
 public function getById($id)
 {
-    $sql = "SELECT * FROM " . $this->table . " WHERE id = :id";
+    $sql = "SELECT * FROM " . $this->table . " WHERE id_tienda = :id";
 
     $stmt = $this->conn->prepare($sql);
 
@@ -37,17 +37,15 @@ public function getById($id)
 public function create($datos)
 {
     $sql = "INSERT INTO " . $this->table . "
-            (nombre, direccion, telefono, correo)
+            (nombre, direccion)
             VALUES
-            (:nombre, :direccion, :telefono, :correo)";
+            (:nombre, :direccion)";
 
     $stmt = $this->conn->prepare($sql);
 
     return $stmt->execute([
         ':nombre' => $datos['nombre'],
         ':direccion' => $datos['direccion'],
-        ':telefono' => $datos['telefono'],
-        ':correo' => $datos['correo']
     ]);
 }
 
@@ -56,23 +54,19 @@ public function update($id, $datos)
     $sql = "UPDATE " . $this->table . "
             SET nombre = :nombre,
                 direccion = :direccion,
-                telefono = :telefono,
-                correo = :correo
-            WHERE id = :id";
+            WHERE id_tienda = :id";
 
     $stmt = $this->conn->prepare($sql);
 
     return $stmt->execute([
         ':nombre' => $datos['nombre'],
         ':direccion' => $datos['direccion'],
-        ':telefono' => $datos['telefono'],
-        ':correo' => $datos['correo'],
         ':id' => $id
     ]);
 }
 public function delete($id)
 {
-    $sql = "DELETE FROM " . $this->table . " WHERE id = :id";
+    $sql = "DELETE FROM " . $this->table . " WHERE id_tienda = :id";
 
     $stmt = $this->conn->prepare($sql);
 

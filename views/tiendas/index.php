@@ -88,8 +88,6 @@ $current = '/views/tiendas/index.php';
                             <th>ID</th>
                             <th>Nombre</th>
                             <th>Dirección</th>
-                            <th>Teléfono</th>
-                            <th>Correo</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -101,19 +99,17 @@ $current = '/views/tiendas/index.php';
                         <?php foreach ($tiendas as $registro): ?>
 
                             <tr>
-                                <td><?= htmlspecialchars($registro['id']) ?></td>
-                                <td><?= htmlspecialchars($registro['nombre']) ?></td>
-                                <td><?= htmlspecialchars($registro['direccion']) ?></td>
-                                <td><?= htmlspecialchars($registro['telefono']) ?></td>
-                                <td><?= htmlspecialchars($registro['correo']) ?></td>
+                                <td><?= htmlspecialchars($registro['id_tienda']) ?></td>
+                                <td><?= htmlspecialchars($registro['nombre_tienda']) ?></td>
+                                <td><?= htmlspecialchars($registro['direcc_tienda']) ?></td>
 
                                 <td>
-                                    <a href="editar.php?id=<?= (int)$registro['id'] ?>"
+                                    <a href="editar.php?id=<?= (int)$registro['id_tienda'] ?>"
                                        class="btn btn-warning btn-sm">
                                         Editar
                                     </a>
 
-                                    <a href="eliminar.php?id=<?= (int)$registro['id'] ?>"
+                                    <a href="eliminar.php?id=<?= (int)$registro['id_tienda'] ?>"
                                        class="btn btn-danger btn-sm">
                                         Eliminar
                                     </a>

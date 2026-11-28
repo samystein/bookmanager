@@ -111,19 +111,11 @@ $current = '/views/tiendas/eliminar.php';
             <?php endif; ?>
 
             <p><strong>Nombre:</strong>
-                <?= htmlspecialchars($registro['nombre']) ?>
+                <?= htmlspecialchars($registro['nombre_tienda']) ?>
             </p>
 
             <p><strong>Dirección:</strong>
-                <?= htmlspecialchars($registro['direccion']) ?>
-            </p>
-
-            <p><strong>Teléfono:</strong>
-                <?= htmlspecialchars($registro['telefono']) ?>
-            </p>
-
-            <p><strong>Correo:</strong>
-                <?= htmlspecialchars($registro['correo']) ?>
+                <?= htmlspecialchars($registro['direcc_tienda']) ?>
             </p>
 
             <form method="POST">

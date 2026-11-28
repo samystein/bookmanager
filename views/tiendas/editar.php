@@ -27,11 +27,11 @@ if (!$registro) {
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
+    $id = $_POST['id'] ?? '';
+
     $datos = [
         "nombre" => trim($_POST["nombre"] ?? ""),
         "direccion" => trim($_POST["direccion"] ?? ""),
-        "telefono" => trim($_POST["telefono"] ?? ""),
-        "correo" => trim($_POST["correo"] ?? "")
     ];
 
     if ($datos["nombre"] === "") {
@@ -40,14 +40,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     if ($datos["direccion"] === "") {
         $errores[] = "La dirección es obligatoria.";
-    }
-
-    if ($datos["telefono"] === "") {
-        $errores[] = "El teléfono es obligatorio.";
-    }
-
-    if (!filter_var($datos["correo"], FILTER_VALIDATE_EMAIL)) {
-        $errores[] = "El correo electrónico no es válido.";
     }
 
     if (empty($errores)) {
@@ -61,6 +53,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
 
     $registro = array_merge($registro, $datos);
+    $tienda->update($id, $datos);
+    header("Location: index.php");
+  exit;
 }
 
 $links = [
@@ -144,13 +139,15 @@ $current = '/views/tiendas/editar.php';
 
             <form method="POST">
 
+              <input type="hidden" name="id" value="<?=$id ?>" class="form-control">
+
                 <div class="mb-3">
                     <label class="form-label">Nombre de la tienda</label>
 
                     <input type="text"
                            name="nombre"
                            class="form-control"
-                           value="<?= htmlspecialchars($registro['nombre']) ?>"
+                           value="<?= htmlspecialchars($registro['nombre_tienda']) ?>"
                            required>
                 </div>
 
@@ -160,27 +157,7 @@ $current = '/views/tiendas/editar.php';
                     <input type="text"
                            name="direccion"
                            class="form-control"
-                           value="<?= htmlspecialchars($registro['direccion']) ?>"
-                           required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Teléfono</label>
-
-                    <input type="text"
-                           name="telefono"
-                           class="form-control"
-                           value="<?= htmlspecialchars($registro['telefono']) ?>"
-                           required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Correo electrónico</label>
-
-                    <input type="email"
-                           name="correo"
-                           class="form-control"
-                           value="<?= htmlspecialchars($registro['correo']) ?>"
+                           value="<?= htmlspecialchars($registro['direcc_tienda']) ?>"
                            required>
                 </div>
 

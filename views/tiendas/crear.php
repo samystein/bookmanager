@@ -13,15 +13,11 @@ $errores = [];
 
 $nombre = "";
 $direccion = "";
-$telefono = "";
-$correo = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     $nombre = trim($_POST["nombre"] ?? "");
     $direccion = trim($_POST["direccion"] ?? "");
-    $telefono = trim($_POST["telefono"] ?? "");
-    $correo = trim($_POST["correo"] ?? "");
 
     if ($nombre === "") {
         $errores[] = "El nombre es obligatorio.";
@@ -31,21 +27,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errores[] = "La dirección es obligatoria.";
     }
 
-    if ($telefono === "") {
-        $errores[] = "El teléfono es obligatorio.";
-    }
-
-    if ($correo === "" || !filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-        $errores[] = "Introduce un correo electrónico válido.";
-    }
-
     if (empty($errores)) {
 
         $datos = [
             "nombre" => $nombre,
             "direccion" => $direccion,
-            "telefono" => $telefono,
-            "correo" => $correo
         ];
 
         if ($tienda->create($datos)) {
@@ -153,24 +139,6 @@ $current = '/views/tiendas/crear.php';
                            name="direccion"
                            class="form-control"
                            value="<?= htmlspecialchars($direccion) ?>"
-                           required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Teléfono</label>
-                    <input type="text"
-                           name="telefono"
-                           class="form-control"
-                           value="<?= htmlspecialchars($telefono) ?>"
-                           required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label">Correo electrónico</label>
-                    <input type="email"
-                           name="correo"
-                           class="form-control"
-                           value="<?= htmlspecialchars($correo) ?>"
                            required>
                 </div>
 
