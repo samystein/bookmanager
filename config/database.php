@@ -3,10 +3,10 @@
 
 class Database
 {
-    private $host = "localhost";
-    private $db_name = "dblibreria";
-    private $username = "manuel";
-    private $password = "dbpass123";
+    private $host = "sql104.infinityfree.com";
+    private $db_name = "if0_43555280_dblibreria";
+    private $username = "if0_43555280";
+    private $password = "ZjSKUgQbIbr190";
 
     public function getConnection()
     {
