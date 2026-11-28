@@ -1,7 +1,95 @@
 <?php
 
-// Después obtendremos las editoriales desde MySQL.
-$publicadores = [];
+require_once __DIR__ . '/../../config/database.php';
+require_once __DIR__ . '/../../models/Titulo.php';
+
+$database = new Database();
+$db = $database->getConnection();
+
+$modeloTitulo = new Titulo($db);
+
+$publicadores = $modeloTitulo->getPublicadores();
+
+$error = '';
+
+$datos = [
+    'id_titulo' => '',
+    'titulo' => '',
+    'tipo' => '',
+    'id_pub' => '',
+    'precio' => '',
+    'notas' => '',
+    'fecha_pub' => '',
+    'contrato' => ''
+];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    foreach ($datos as $campo => $valor) {
+        $datos[$campo] = is_string($_POST[$campo] ?? null)
+            ? trim($_POST[$campo])
+            : '';
+    }
+
+    try {
+        $fecha = DateTimeImmutable::createFromFormat(
+            '!Y-m-d\TH:i',
+            $datos['fecha_pub']
+        );
+
+        if (
+            $fecha === false ||
+            $fecha->format('Y-m-d\TH:i') !== $datos['fecha_pub']
+        ) {
+            throw new InvalidArgumentException(
+                'Introduce una fecha de publicación válida.'
+            );
+        }
+
+        $idsPublicadores = array_column(
+            $publicadores,
+            'id_pub'
+        );
+
+        if (!in_array($datos['id_pub'], $idsPublicadores, true)) {
+            throw new InvalidArgumentException(
+                'Selecciona una editorial de la lista.'
+            );
+        }
+
+        $datosGuardar = $datos;
+
+        $datosGuardar['fecha_pub'] = $fecha->format(
+            'Y-m-d H:i:s'
+        );
+
+        $guardado = $modeloTitulo->create($datosGuardar);
+
+        if ($guardado) {
+            header('Location: index.php');
+            exit;
+        }
+
+        $error = 'No se pudo guardar el título.';
+
+    } catch (InvalidArgumentException $exception) {
+        $error = $exception->getMessage();
+
+    } catch (PDOException $exception) {
+        if ((int) ($exception->errorInfo[1] ?? 0) === 1062) {
+            $error = 'Ya existe un título con ese identificador.';
+        } else {
+            $error = 'Ocurrió un error al guardar en la base de datos.';
+        }
+    }
+}
+
+$escapar = static function ($valor): string {
+    return htmlspecialchars(
+        (string) $valor,
+        ENT_QUOTES,
+        'UTF-8'
+    );
+};
 
 ?>
 
@@ -10,32 +98,54 @@ $publicadores = [];
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Crear título</title>
 </head>
 <body>
     <h1>Crear título</h1>
 
-    <a href="index.php">Volver al listado</a>
+    <?php if ($error !== ''): ?>
+        <p role="alert">
+            <?= $escapar($error) ?>
+        </p>
+    <?php endif; ?>
 
     <form method="post">
         <p>
-            <label for="titulo">Título:</label>
+            <label for="id_titulo">Identificador:</label>
+
             <input
                 type="text"
-                id="titulo"
-                name="titulo"
+                id="id_titulo"
+                name="id_titulo"
+                maxlength="6"
+                value="<?= $escapar($datos['id_titulo']) ?>"
                 required
             >
         </p>
 
         <p>
-            <label for="precio">Precio:</label>
+            <label for="titulo">Título:</label>
+
             <input
-                type="number"
-                id="precio"
-                name="precio"
-                min="0"
-                step="0.01"
+                type="text"
+                id="titulo"
+                name="titulo"
+                maxlength="60"
+                value="<?= $escapar($datos['titulo']) ?>"
+                required
+            >
+        </p>
+
+        <p>
+            <label for="tipo">Tipo:</label>
+
+            <input
+                type="text"
+                id="tipo"
+                name="tipo"
+                maxlength="15"
+                value="<?= $escapar($datos['tipo']) ?>"
                 required
             >
         </p>
@@ -47,20 +157,72 @@ $publicadores = [];
                 <option value="">Selecciona una editorial</option>
 
                 <?php foreach ($publicadores as $publicador): ?>
-                    <option value="<?= (int) $publicador['id_pub'] ?>">
-                        <?= htmlspecialchars(
-                            $publicador['nombre'],
-                            ENT_QUOTES,
-                            'UTF-8'
-                        ) ?>
+                    <option
+                        value="<?= $escapar($publicador['id_pub']) ?>"
+                        <?= $datos['id_pub'] === $publicador['id_pub']
+                            ? 'selected'
+                            : '' ?>
+                    >
+                        <?= $escapar($publicador['nombre']) ?>
                     </option>
                 <?php endforeach; ?>
             </select>
         </p>
 
-        <p>El guardado estará disponible al conectar la base de datos.</p>
+        <p>
+            <label for="precio">Precio:</label>
 
-        <button type="submit" disabled>Guardar título</button>
+            <input
+                type="number"
+                id="precio"
+                name="precio"
+                min="0"
+                step="0.01"
+                value="<?= $escapar($datos['precio']) ?>"
+                required
+            >
+        </p>
+
+        <p>
+            <label for="notas">Notas:</label>
+
+            <textarea
+                id="notas"
+                name="notas"
+                maxlength="255"
+                required
+            ><?= $escapar($datos['notas']) ?></textarea>
+        </p>
+
+        <p>
+            <label for="fecha_pub">Fecha de publicación:</label>
+
+            <input
+                type="datetime-local"
+                id="fecha_pub"
+                name="fecha_pub"
+                step="60"
+                value="<?= $escapar($datos['fecha_pub']) ?>"
+                required
+            >
+        </p>
+
+        <p>
+            <label for="contrato">Contrato (1 carácter):</label>
+
+            <input
+                type="text"
+                id="contrato"
+                name="contrato"
+                maxlength="1"
+                value="<?= $escapar($datos['contrato']) ?>"
+                required
+            >
+        </p>
+
+        <button type="submit">Guardar título</button>
+
+        <a href="index.php">Cancelar</a>
     </form>
 </body>
 </html>
